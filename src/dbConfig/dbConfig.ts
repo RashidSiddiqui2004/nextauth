@@ -1,8 +1,9 @@
 import mongoose from "mongoose";
+import { dbName } from "@/constants/dbname";
  
 export const connectDB = async () => {
     try {
-        mongoose.connect(process.env.MONGO_URI!);  
+        mongoose.connect(process.env.MONGO_URI! + dbName);  
         const mongooseConnection = mongoose.connection;
         
         mongooseConnection.on("connected", () => {

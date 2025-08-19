@@ -10,7 +10,7 @@ export async function POST(request: NextRequest){
     try {
         const reqBody = await request.json();
         const {username, email, password} = reqBody;
-        const user = await User.find({email});  
+        const user = await User.findOne({email});  
         // if user with same email already exists in database,
         // return error message with appropriate message
         if(user){

@@ -34,4 +34,5 @@ const userSchema = mongoose.Schema({
 // we can pass "User" here as well, because it will ultimately be converted to 
 // its plural and lowercased automatically
 // but for consistency, here we're using "users" in both places
-export default User = mongoose.models.users || mongoose.model("users", userSchema);
+const User = mongoose.models.users || mongoose.model("users", userSchema);
+export default User;

@@ -2,19 +2,28 @@ import nodemailer from 'nodemailer';
 import User from "@/models/user.models";
 import bcryptjs from 'bcryptjs';
 
-export const sendEmail = async({email, emailType, userId}:any) => {
+// Updates the user document with the verification or reset token and expiry.
+async function updateUserWithToken({userId, emailType, token}: any) {
     try { 
-        const hashedToken = await bcryptjs.hash(userId.toString(), 10)
-
         if (emailType === "VERIFY") { 
             await User.findByIdAndUpdate(userId, 
-                {verifyToken: hashedToken, verifyTokenExpiry: Date.now() + 3600000}
+                {verifyToken: token, verifyTokenExpiry: Date.now() + 3600000}
             );
         } else if (emailType === "RESET"){
             await User.findByIdAndUpdate(userId, 
-                {forgotPasswordToken: hashedToken, forgotPasswordTokenExpiry: Date.now() + 3600000})
+                {forgotPasswordToken: token, forgotPasswordTokenExpiry: Date.now() + 3600000})
         }
+    } catch(error: any){
+        throw new Error(error.message);
+    }
+}
 
+export const sendEmail = async({ email, emailType, userId }:any) => {
+    try { 
+        const hashedToken = await bcryptjs.hash(userId.toString(), 10)
+
+        updateUserWithToken({userId, emailType, token: hashedToken});
+        
         var transport = nodemailer.createTransport({
             host: "sandbox.smtp.mailtrap.io",
             port: parseInt(process.env.SMTP_PORT!),
